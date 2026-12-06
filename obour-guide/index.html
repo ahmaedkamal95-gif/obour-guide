@@ -1,0 +1,328 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل خدمات الأحياء 13 - 14 | العبور الجديدة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f8fafc;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-l from-emerald-800 via-emerald-700 to-teal-700 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="bg-amber-400 text-emerald-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full">العبور الجديدة</span>
+            <span id="cloudStatus" class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full">جاري الاتصال بالسحابة...</span>
+          </div>
+          <h1 class="text-xl md:text-2xl font-extrabold mt-1">دليل خدمات الأحياء 13 - 14</h1>
+          <p class="text-emerald-100 text-xs md:text-sm">الياقوت • الفيروز • الواحة • الماسة — مبادرة مجتمعية لخدمة السكان</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="adminBtn" onclick="openAdminModal()" class="bg-white text-emerald-800 hover:bg-emerald-50 font-bold text-sm px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+            <span>🔐</span>
+            <span id="adminBtnText">إدارة الدليل</span>
+          </button>
+          <button id="logoutBtn" onclick="handleLogout()" class="hidden bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm px-3 py-2 rounded-xl shadow transition">
+            خروج
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="mt-4 grid grid-cols-1 md:grid-cols-12 gap-2.5">
+        <div class="md:col-span-6 relative">
+          <input type="text" id="searchInput" oninput="renderServices()" placeholder="ابحث باسم الخدمة، التخصص، المنطقة، أو رقم الهاتف..." class="w-full bg-white text-slate-800 placeholder-slate-400 rounded-xl px-4 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-sm" />
+          <span class="absolute right-3.5 top-2.5 text-slate-400">🔍</span>
+        </div>
+        <div class="md:col-span-3">
+          <select id="areaFilter" onchange="renderServices()" class="w-full bg-white text-slate-800 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-sm">
+            <option value="all">📍 كل المناطق (الداخل والخارج)</option>
+            <option value="الياقوت">الياقوت</option>
+            <option value="الفيروز">الفيروز</option>
+            <option value="الواحة">الواحة</option>
+            <option value="الماسة">الماسة</option>
+            <option value="مجمع الأحياء">مجمع الأحياء (13 - 14)</option>
+            <option value="خارج الحي">خارج الحي (العبور)</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <select id="categoryFilter" onchange="renderServices()" class="w-full bg-white text-slate-800 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-sm">
+            <option value="all">📂 كل التصنيفات</option>
+            <option value="محلات وخدمات">🛒 محلات وخدمات يومية</option>
+            <option value="عيادات ومستشفيات">🩺 عيادات ومستشفيات</option>
+            <option value="مراكز طب الأسرة">👨‍⚕️ مراكز طب الأسرة</option>
+            <option value="أنابيب البوتاجاز">🔥 موزعي أنابيب البوتاجاز</option>
+            <option value="طوارئ وخدمات حكومية">🚨 طوارئ وخدمات حكومية</option>
+            <option value="مكاتب بريد">📮 مكاتب بريد</option>
+            <option value="جروبات واتساب">💬 جروبات الواتساب</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Quick Category Chips -->
+  <div class="bg-white border-b border-slate-200 sticky top-[148px] md:top-[128px] z-20">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs font-bold">
+      <button onclick="quickFilter('all')" class="chip-btn bg-emerald-700 text-white px-3.5 py-1.5 rounded-full whitespace-nowrap transition">الكل (<span id="totalCount">0</span>)</button>
+      <button onclick="quickFilter('محلات وخدمات')" class="chip-btn bg-slate-100 hover:bg-emerald-50 text-slate-700 px-3.5 py-1.5 rounded-full whitespace-nowrap transition">🛒 محلات وخدمات</button>
+      <button onclick="quickFilter('عيادات ومستشفيات')" class="chip-btn bg-slate-100 hover:bg-emerald-50 text-slate-700 px-3.5 py-1.5 rounded-full whitespace-nowrap transition">🩺 عيادات ومستشفيات</button>
+      <button onclick="quickFilter('مراكز طب الأسرة')" class="chip-btn bg-slate-100 hover:bg-emerald-50 text-slate-700 px-3.5 py-1.5 rounded-full whitespace-nowrap transition">👨‍⚕️ طب الأسرة</button>
+      <button onclick="quickFilter('أنابيب البوتاجاز')" class="chip-btn bg-slate-100 hover:bg-emerald-50 text-slate-700 px-3.5 py-1.5 rounded-full whitespace-nowrap transition">🔥 أنابيب البوتاجاز</button>
+      <button onclick="quickFilter('طوارئ وخدمات حكومية')" class="chip-btn bg-slate-100 hover:bg-emerald-50 text-slate-700 px-3.5 py-1.5 rounded-full whitespace-nowrap transition">🚨 طوارئ وحكومة</button>
+      <button onclick="quickFilter('مكاتب بريد')" class="chip-btn bg-slate-100 hover:bg-emerald-50 text-slate-700 px-3.5 py-1.5 rounded-full whitespace-nowrap transition">📮 البريد</button>
+      <button onclick="quickFilter('جروبات واتساب')" class="chip-btn bg-slate-100 hover:bg-emerald-50 text-slate-700 px-3.5 py-1.5 rounded-full whitespace-nowrap transition">💬 جروبات الواتساب</button>
+    </div>
+  </div>
+
+  <!-- Admin Toolbar (Visible only when logged in) -->
+  <div id="adminToolbar" class="hidden max-w-6xl mx-auto px-4 mt-4">
+    <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div>
+        <h2 class="font-extrabold text-amber-950 text-sm">لوحة تحكم المسؤول مفعّلة</h2>
+        <p class="text-xs text-amber-800">أي إضافة أو تعديل أو حذف يتم حفظه فوراً في السحابة ويظهر لجميع السكان.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openServiceFormModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition">
+          ➕ إضافة خدمة جديدة
+        </button>
+        <button id="seedBtn" onclick="seedInitialData()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition">
+          ☁️ رفع البيانات الأولية إلى السحابة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Cards injected here -->
+    </div>
+
+    <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200 mt-4">
+      <p class="text-4xl mb-2">🔎</p>
+      <h3 class="font-bold text-lg text-slate-700">لا توجد نتائج مطابقة لبحثك</h3>
+      <p class="text-sm text-slate-500 mt-1">جرّب تغيير كلمة البحث أو اختيار "كل المناطق" و"كل التصنيفات".</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 mt-12 py-8 px-4 text-center">
+    <div class="max-w-4xl mx-auto space-y-2">
+      <p class="font-bold text-white text-base">دليل خدمات الأحياء 13 - 14 | مدينة العبور الجديدة</p>
+      <p class="text-xs text-slate-400">مبادرة خدمية تطوعية لربط وتيسير الوصول للخدمات لأهالي الياقوت والفيروز والواحة والماسة</p>
+      <div class="pt-3 border-t border-slate-800 text-xs text-amber-400 font-semibold">
+        إهداء وتقدير لجهود رموز واتحادات ملاك الأحياء 13 و 14 في خدمة الجيران والمجتمع
+      </div>
+    </div>
+  </footer>
+
+  <!-- Admin Login Modal -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-800">🔐 دخول مسؤول الدليل</h3>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+          <input type="email" id="adminEmail" required placeholder="admin@example.com" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+          <input type="password" id="adminPassword" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <p id="loginError" class="hidden text-xs text-rose-600 font-bold"></p>
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl shadow transition">
+          تسجيل الدخول
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Service Modal -->
+  <div id="serviceFormModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl my-8">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="formModalTitle" class="text-lg font-extrabold text-slate-800">➕ إضافة خدمة جديدة</h3>
+        <button onclick="closeServiceFormModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="saveService(event)" class="space-y-3">
+        <input type="hidden" id="editServiceId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم الخدمة / الجهة *</label>
+          <input type="text" id="srvName" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">التصنيف *</label>
+            <select id="srvCategory" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <option value="محلات وخدمات">محلات وخدمات</option>
+              <option value="عيادات ومستشفيات">عيادات ومستشفيات</option>
+              <option value="مراكز طب الأسرة">مراكز طب الأسرة</option>
+              <option value="أنابيب البوتاجاز">أنابيب البوتاجاز</option>
+              <option value="طوارئ وخدمات حكومية">طوارئ وخدمات حكومية</option>
+              <option value="مكاتب بريد">مكاتب بريد</option>
+              <option value="جروبات واتساب">جروبات واتساب</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">المنطقة *</label>
+            <select id="srvArea" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <option value="الياقوت">الياقوت</option>
+              <option value="الفيروز">الفيروز</option>
+              <option value="الواحة">الواحة</option>
+              <option value="الماسة">الماسة</option>
+              <option value="مجمع الأحياء">مجمع الأحياء</option>
+              <option value="خارج الحي">خارج الحي</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">أرقام الهواتف (افصل بينها بـ / أو مسافة)</label>
+          <input type="text" id="srvPhones" placeholder="01000000000 / 01200000000" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">العنوان / الوصف / مواعيد العمل</label>
+          <textarea id="srvDetails" rows="3" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></textarea>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رابط الخريطة (Google Maps)</label>
+            <input type="url" id="srvMap" placeholder="https://maps.app.goo.gl/..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رابط واتساب مباشر أو جروب</label>
+            <input type="url" id="srvWhatsapp" placeholder="https://chat.whatsapp.com/... أو https://wa.me/..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeServiceFormModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow">حفظ الخدمة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs & App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBXBetgUpWoH3EzT5osi63hbWB-RIBScjw",
+      authDomain: "obour-guide-3e973.firebaseapp.com",
+      projectId: "obour-guide-3e973",
+      storageBucket: "obour-guide-3e973.firebasestorage.app",
+      messagingSenderId: "914157827931",
+      appId: "1:914157827931:web:6aa2cc5bf8272bff9f4c7e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const servicesCol = collection(db, "services");
+
+    // Cleaned & Deduplicated Initial Dataset
+    const INITIAL_SERVICES = [
+      // سنتر المهندس - الياقوت
+      { name: "صيدلية د. عياد (سنتر المهندس)", category: "محلات وخدمات", area: "الياقوت", phones: "01003259977 / 01283726266", details: "سنتر المهندس - بين عمارات 294 - 300 الياقوت", map: "https://maps.app.goo.gl/Hhf4ckLPyJNee5VX9", whatsapp: "" },
+      { name: "سوبر ماركت المهندس", category: "محلات وخدمات", area: "الياقوت", phones: "01041982559", details: "سنتر المهندس - بين عمارات 294 - 300 الياقوت", map: "https://maps.app.goo.gl/Hhf4ckLPyJNee5VX9", whatsapp: "" },
+      { name: "سوبر ماركت الحرمين", category: "محلات وخدمات", area: "الياقوت", phones: "01022035607", details: "سنتر المهندس - بين عمارات 294 - 300 الياقوت", map: "https://maps.app.goo.gl/Hhf4ckLPyJNee5VX9", whatsapp: "" },
+      { name: "أسماك الياقوت", category: "محلات وخدمات", area: "الياقوت", phones: "01558779312", details: "سنتر المهندس - بين عمارات 294 - 300 الياقوت", map: "https://maps.app.goo.gl/Hhf4ckLPyJNee5VX9", whatsapp: "" },
+      { name: "مخبز الهنا", category: "محلات وخدمات", area: "الياقوت", phones: "01021451525", details: "سنتر المهندس - بين عمارات 294 - 300 الياقوت", map: "https://maps.app.goo.gl/Hhf4ckLPyJNee5VX9", whatsapp: "" },
+      { name: "مطعم الفول", category: "محلات وخدمات", area: "الياقوت", phones: "01131219881", details: "سنتر المهندس - بين عمارات 294 - 300 الياقوت", map: "https://maps.app.goo.gl/Hhf4ckLPyJNee5VX9", whatsapp: "" },
+      { name: "خضري سنتر المهندس", category: "محلات وخدمات", area: "الياقوت", phones: "01140875935", details: "سنتر المهندس - بين عمارات 294 - 300 الياقوت", map: "https://maps.app.goo.gl/Hhf4ckLPyJNee5VX9", whatsapp: "" },
+      { name: "صالون حلاقة سنتر المهندس", category: "محلات وخدمات", area: "الياقوت", phones: "", details: "سنتر المهندس - بين عمارات 294 - 300 الياقوت", map: "https://maps.app.goo.gl/Hhf4ckLPyJNee5VX9", whatsapp: "" },
+
+      // خدمات حكومية وطوارئ
+      { name: "واتس التواصل مع جهاز مدينة العبور الجديدة", category: "طوارئ وخدمات حكومية", area: "مجمع الأحياء", phones: "01040077766", details: "قناة التواصل الرسمية عبر واتساب مع جهاز المدينة", map: "", whatsapp: "https://wa.me/201040077766" },
+      { name: "شركة توزيع الكهرباء – العبور الجديدة", category: "طوارئ وخدمات حكومية", area: "خارج الحي", phones: "121 / 0243116505", details: "الحي الثاني – بجوار المرور (بدل فاقد/تالف كارت العداد ومشاكل العدادات). المواصلات: من شارع الشباب – محطة ابن حميدو – سوزوكي متجهة إلى شركة الكهرباء.", map: "https://maps.app.goo.gl/ufxByFZQ7qD8Z4nN9?g_st=ac", whatsapp: "" },
+      { name: "أعطال وطوارئ الكهرباء (الخط الساخن وطوارئ العبور)", category: "طوارئ وخدمات حكومية", area: "مجمع الأحياء", phones: "121 / 0243116505 / 0244792694", details: "الخط الساخن لأعطال وشكاوى الكهرباء (121) + طوارئ وشبكة كهرباء العبور", map: "", whatsapp: "" },
+      { name: "طوارئ المياه والصرف الصحي", category: "طوارئ وخدمات حكومية", area: "مجمع الأحياء", phones: "125 / 0244791523 / 0244791521", details: "الخط الساخن (125) + أعطال وشكاوى مياه العبور + محطة مياه العبور", map: "", whatsapp: "" },
+      { name: "طوارئ الغاز الطبيعي - شركة غاز مصر", category: "طوارئ وخدمات حكومية", area: "مجمع الأحياء", phones: "129 / 0246200270", details: "الخط الساخن لطوارئ الغاز (129) + فرع العبور", map: "", whatsapp: "" },
+      { name: "شرطة النجدة وأقسام الشرطة والمرور", category: "طوارئ وخدمات حكومية", area: "مجمع الأحياء", phones: "0244793201 / 0133225406 / 0244792019 / 0244615201 / 0244794200", details: "نجدة العبور (0244793201) - نجدة القليوبية (0133225406) - قسم أول (0244792019) - قسم ثان الحي الثامن (0244615201) - مرور العبور (0244794200)", map: "", whatsapp: "" },
+      { name: "الحماية المدنية (المطافي)", category: "طوارئ وخدمات حكومية", area: "مجمع الأحياء", phones: "180 / 0244814144 / 0244788103", details: "الخط الساخن للمطافي (180) + مطافي العبور", map: "", whatsapp: "" },
+      { name: "هيئة الإسعاف والمركز الطبي العام", category: "طوارئ وخدمات حكومية", area: "مجمع الأحياء", phones: "123 / 0244794123 / 0244793233", details: "الخط الساخن للإسعاف (123) - إسعاف العبور (0244794123) - المركز الطبي العام بالحي الأول (0244793233)", map: "", whatsapp: "" },
+
+      // مكاتب البريد
+      { name: "مكتب بريد حي الحرية", category: "مكاتب بريد", area: "خارج الحي", phones: "", details: "حي الحرية – عمارة 206 – الدور الأرضي بجوار بنزينة توتال. مواعيد العمل: السبت إلى الأربعاء (8 ص - 3 ع). الخدمات: سحب وإيداع، حوالات، إسكان ومدارس، مخالفات مرور، معاشات، طرود.", map: "https://maps.app.goo.gl/DzFBsp2yVob8evP38?g_st=ac", whatsapp: "" },
+      { name: "مكتب بريد الشباب", category: "مكاتب بريد", area: "خارج الحي", phones: "", details: "إسكان الشباب 100 متر – بجوار مول الرضا. المواصلات: النزول محطة الياسمين مقابل الجامع الكبير والسير باتجاه المدرسة.", map: "https://maps.app.goo.gl/jCnXiZC96QfiFydJA", whatsapp: "" },
+
+      // عيادات ومستشفيات (داخل وخارج الحي)
+      { name: "مجمع العيادات الخارجية | جامعة بنها الأهلية", category: "عيادات ومستشفيات", area: "الفيروز", phones: "01207501111", details: "الحي 14، منطقة الفيروز. يضم: الجراحة، النساء والتوليد، الباطنة، الأطفال، الجلدية، الأسنان، العلاج الطبيعي، الأشعة. مواعيد العمل: السبت للخميس من 10 ص إلى 3 م.", map: "https://maps.google.com/?q=30.266911,31.561214", whatsapp: "" },
+      { name: "عيادات المشفى", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "01002620526", details: "الشباب أول السبعين", map: "https://maps.app.goo.gl/QMtXt5qnfLz4vtmp7?g_st=ac", whatsapp: "" },
+      { name: "عيادات صحتي", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "01070089847 / 01148692400", details: "العبور الجديدة - مول الحرية - معمار المرشدي", map: "", whatsapp: "" },
+      { name: "عيادات طبيبك المختص", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "01148692400", details: "مول الحرية - الأشراف - فوق عصير فرغلي - العبور الجديدة", map: "https://maps.app.goo.gl/iqJHnhXp3FeWNBeC8?g_st=ac", whatsapp: "" },
+      { name: "عيادات الصفوة", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "01273452478", details: "الشباب أمام سوق المدينة", map: "https://maps.app.goo.gl/NWJQCF1wUBuU4Jhi9?g_st=ac", whatsapp: "" },
+      { name: "عيادات الغد", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "01025559628", details: "الحي الأول - مقابل سنتر العبور - أعلى أولاد رجب", map: "https://maps.app.goo.gl/3wZsheMwKgavBMy48?g_st=ac", whatsapp: "" },
+      { name: "عيادات دار اليسر", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "01128287576 / 01008001760", details: "الحي الأول - 200 متر من صينية الخامس على الطريق الرئيسي", map: "https://maps.app.goo.gl/W9G7RR93AYCS68ELA?g_st=ac", whatsapp: "" },
+      { name: "مستشفى فريد حبيب", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "0246142000", details: "الحي الخامس", map: "https://maps.app.goo.gl/9JtPU4v4a8F4PjpL8?g_st=ac", whatsapp: "" },
+      { name: "عيادات لايف سنتر", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "01001882522", details: "الحي الخامس", map: "https://maps.app.goo.gl/ygMEd1Shk8qEeLjM8?g_st=ac", whatsapp: "" },
+      { name: "عيادات الهداية", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "01559148422 / 01060629173", details: "مدينة العبور", map: "https://maps.app.goo.gl/8pQPV1gW8M61g6HK6?g_st=ac", whatsapp: "" },
+      { name: "مركز الصادق الأمين", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "01062556771 / 01227104036", details: "الحي الأول", map: "https://maps.app.goo.gl/hkEpumdEAmXWGFpv6?g_st=ac", whatsapp: "" },
+      { name: "مستشفى العبور التخصصي", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "0244795253 / 0244795152 / 0244781444", details: "محلية 5 - الحي الأول (يشمل رقم الطوارئ والاستقبال)", map: "https://maps.app.goo.gl/eiueZUEaJ4YwqQBo8?g_st=ac", whatsapp: "" },
+      { name: "مستشفى تبارك للأطفال", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "0244790030", details: "الحي الأول - سنتر الحجاز", map: "https://maps.app.goo.gl/p91vaLSMigJj1kaS6?g_st=ac", whatsapp: "" },
+      { name: "عيادات عناية", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "01117647979", details: "شارع البستان - الجوهرة مول", map: "https://maps.app.goo.gl/RKXq5vM3BJBtciKF8?g_st=ac", whatsapp: "" },
+      { name: "مستشفى جامعة عين شمس التخصصي بالعبور", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "0244799014 / 0244796245", details: "الحي الثاني - بجوار المرور وشركة الكهرباء", map: "https://maps.app.goo.gl/6Pe4SM6fGhEZ1y997?g_st=ac", whatsapp: "" },
+      { name: "مستشفى الجمعية الشرعية لعلاج الحروق والأورام", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "0224773264", details: "جمعية أحمد عرابي - خط 5 شمال", map: "https://maps.app.goo.gl/D1CawPcMbDJmeiMt9?g_st=ac", whatsapp: "" },
+      { name: "عيادات مسجد السيدة خديجة", category: "عيادات ومستشفيات", area: "خارج الحي", phones: "01029894304 / 01125286041", details: "الحي الأول", map: "https://maps.app.goo.gl/iGtXy2aosmKBmZ649?g_st=ac", whatsapp: "" },
+
+      // مراكز طب الأسرة
+      { name: "مركز طب الأسرة بالحي الأول", category: "مراكز طب الأسرة", area: "خارج الحي", phones: "", details: "مركز رعاية أولية - الحي الأول", map: "https://maps.app.goo.gl/PuJ2qHMhyD7tbuPQ8", whatsapp: "" },
+      { name: "مركز طب الأسرة بحي الشباب", category: "مراكز طب الأسرة", area: "خارج الحي", phones: "", details: "مركز رعاية أولية - حي الشباب", map: "https://maps.app.goo.gl/RaVm2b5bVLXpA96UA", whatsapp: "" },
+      { name: "مركز طب الأسرة بحي المستقبل", category: "مراكز طب الأسرة", area: "خارج الحي", phones: "", details: "مركز رعاية أولية - حي المستقبل", map: "https://maps.app.goo.gl/e4QhQpCAPb4QxpSbA", whatsapp: "" },
+      { name: "مركز طب الأسرة بالحي الثامن", category: "مراكز طب الأسرة", area: "خارج الحي", phones: "", details: "مركز رعاية أولية - الحي الثامن", map: "https://maps.app.goo.gl/13dJvoxnNKTTTyBJ8", whatsapp: "" },
+      { name: "مركز طب الأسرة بالحي الثاني", category: "مراكز طب الأسرة", area: "خارج الحي", phones: "", details: "مركز رعاية أولية - الحي الثاني", map: "https://maps.app.goo.gl/Uw546WUSCzNpLS9J7", whatsapp: "" },
+      { name: "مركز طب الأسرة بالترفيهي", category: "مراكز طب الأسرة", area: "خارج الحي", phones: "", details: "مركز رعاية أولية - الحي الترفيهي", map: "https://maps.app.goo.gl/fdQY4VzopadCFEWVA", whatsapp: "" },
+      { name: "مركز طب الأسرة بالحرية 1 (العبور الجديدة)", category: "مراكز طب الأسرة", area: "خارج الحي", phones: "", details: "مركز رعاية أولية - حي الحرية 1", map: "https://maps.app.goo.gl/nHyJc1fsg71u3yRu7", whatsapp: "" },
+      { name: "مركز طب الأسرة بالحرية 2 (العبور الجديدة)", category: "مراكز طب الأسرة", area: "خارج الحي", phones: "", details: "مركز رعاية أولية - حي الحرية 2", map: "https://maps.app.goo.gl/djGFd6w5CKWnLhBB6", whatsapp: "" },
+
+      // موزعي أنابيب البوتاجاز
+      { name: "أ. عبده - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01062154185", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+      { name: "أ. إبراهيم - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01044789573", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+      { name: "أ. عماد - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01008419217", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+      { name: "أ. سلامة - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01014185369", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+      { name: "أ. محمد صقر - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01008464169", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+      { name: "أ. أبو أدهم - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01005812830", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+      { name: "أ. صالح - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01068176528", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+      { name: "أ. أبو زياد - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01127208623 / 01031557259", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء (رقمان للتواصل)", map: "", whatsapp: "" },
+      { name: "أ. محمد - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01028486327", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+      { name: "أ. علاء - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01124626564", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+      { name: "أ. وليد - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01141509736", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+      { name: "أ. أبو حمزة - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01145552779", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+      { name: "أ. إسلام - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01090923716", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+      { name: "أ. جمعة - موزع أنابيب بوتاجاز", category: "أنابيب البوتاجاز", area: "مجمع الأحياء", phones: "01013906943", details: "توصيل وتبديل أنابيب البوتاجاز داخل الأحياء", map: "", whatsapp: "" },
+
+      // جروبات الواتساب
+      { name: "الجروب المجمع 1 - الياقوت والفيروز والواحة والماسة", category: "جروبات واتساب", area: "مجمع الأحياء", phones: "", details: "جروب واتساب مجمّع لسكان الأحياء الأربعة", map: "", whatsapp: "https://chat.whatsapp.com/GQ0Yve8xoJd1aicn93dE6j" },
+      { name: "الجروب المجمع 2 - الياقوت والفيروز والواحة والماسة", category: "جروبات واتساب", area: "مجمع الأحياء", phones: "", details: "جروب واتساب مجمّع لسكان الأحياء الأربعة", map: "", whatsapp: "https://chat.whatsapp.com/Bky0rhJRhpS8tcvf66xVip" },
+      { name: "جروب الياقوت 1", category: "جروبات واتساب", area: "الياقوت", phones: "", details: "جروب واتساب سكان منطقة الياقوت", map: "", whatsapp: "https://chat.whatsapp.com/H1ky9Dsdc1E1b5d7vyzZux" },
+      { name: "جروب الياقوت 2", category: "جروبات واتساب", area: "الياقوت", phones: "", details: "جروب واتساب سكان منطقة الياقوت", map: "", whatsapp: "https://chat.whatsapp.com/IePGcUSzJKaAxnXcqdaOfQ" },
+      { name: "جروب الياقوت 3", category: "جروبات واتساب", area: "الياقوت", phones: "", details: "جروب واتساب سكان منطقة الياقوت", map: "", whatsapp: "https://chat.whatsapp.com/LNQeyQatk3I8i5duUTJ5Gh?mode=ac_t" },
+      { name: "جروب الماسة", category: "جروبات واتساب", area: "الماسة", phones: "", details: "جروب واتساب سكان منطقة الماسة", map: "", whatsapp: "https://chat.whatsapp.com/G8daGvwmN7u6OR23gsiYw2" },
+      { name: "جروب الواحة", category: "جروبات واتساب", area: "الواحة", phones: "", details: "جروب واتساب سكان منطقة الواحة", map: "", whatsapp: "https://chat.whatsapp.com/BssDI3navSJJywpaIJHs2f" },
+      { name: "جروب مشاكل الواحة", category: "جروبات واتساب", area: "الواحة", phones: "", details: "متابعة وحل مشكلات منطقة الواحة", map: "", whatsapp: "https://chat.whatsapp.com/C6AKtdzlgF563IU3nuNtUR" },
+      { name: "جروب الفيروز
